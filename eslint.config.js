@@ -27,6 +27,10 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
+    files: ["scripts/**/*.{js,mjs}"],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ["src/components/ui/**"],
     rules: { "react-refresh/only-export-components": "off" },
   },
