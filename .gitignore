@@ -36,3 +36,4 @@ pnpm-debug.log*
 /backend/.env
 /src/backend/.env.development
 !/backend/.env.example
+.neon

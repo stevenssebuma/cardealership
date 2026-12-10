@@ -20,6 +20,14 @@ test("managed database URLs use verified TLS, including require", () => {
   });
   assert.equal(config.password, "encoded@value");
   assert.deepEqual(config.ssl, { rejectUnauthorized: true });
+  const neonConfig = buildPoolConfig({
+    DATABASE_URL: "postgresql://fixture@db.example.invalid/test_db?sslmode=require&channel_binding=require",
+  });
+  assert.equal(neonConfig.enableChannelBinding, true);
+  assert.deepEqual(neonConfig.ssl, { rejectUnauthorized: true });
+  assert.throws(() => buildPoolConfig({
+    DATABASE_URL: "postgresql://fixture@db.example.invalid/test_db?channel_binding=disable",
+  }), /unsupported channel binding mode/);
   assert.throws(() => buildPoolConfig({
     DATABASE_URL: "postgresql://fixture@db.example.invalid/test_db?sslmode=disable",
   }), /TLS cannot be disabled/);

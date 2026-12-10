@@ -64,6 +64,9 @@
     "test:login-interface": "tsx src/tests/loginInterface.manual.ts"
   },
   "dependencies": {
+    "@neon/auth": "^0.8.2",
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21",
     "@radix-ui/react-dialog": "1.1.6",
     "@radix-ui/react-label": "2.1.2",
     "@radix-ui/react-progress": "1.1.2",
