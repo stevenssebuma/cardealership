@@ -43,6 +43,7 @@ const PATCH_ALLOWED_FIELDS = new Set([
   "power",
   "engine",
   "drive",
+  "vehicleDetails",
 ]);
 
 const PATCH_REQUIRED_TEXT_FIELDS = new Set(CAR_REQUIRED_TEXT_FIELDS);
@@ -221,6 +222,27 @@ function validateOptionalTextFields(payload) {
   return errors;
 }
 
+function validateVehicleDetails(payload) {
+  if (!Object.hasOwn(payload, "vehicleDetails")) return [];
+  const details = payload.vehicleDetails;
+  if (!details || typeof details !== "object" || Array.isArray(details)) {
+    return ["vehicleDetails must be an object."];
+  }
+  const allowed = new Set([
+    "refNo", "chassisNo", "engineCode", "modelCode", "steering", "engineSize",
+    "location", "versionClass", "seats", "doors", "m3", "registrationYearMonth",
+    "manufactureYearMonth", "dimension", "weight", "maxCapacity", "subRefNo",
+  ]);
+  const errors = [];
+  for (const [key, value] of Object.entries(details)) {
+    if (!allowed.has(key)) errors.push(`Unsupported vehicle detail: ${key}.`);
+    else if (typeof value !== "string" || value.length > 120 || hasScriptLikeContent(value)) {
+      errors.push(`${key} must be text of 120 characters or fewer.`);
+    }
+  }
+  return errors;
+}
+
 function normalizeVin(payload) {
   if (typeof payload.vin === "string" && payload.vin.trim() !== "") {
     payload.vin = payload.vin.trim().toUpperCase();
@@ -235,6 +257,7 @@ export function validateCarPayloadContract(payload = {}) {
   const errors = [
     ...validateRequiredTextFields(cleanedPayload),
     ...validateOptionalTextFields(cleanedPayload),
+    ...validateVehicleDetails(cleanedPayload),
     ...validateVin(cleanedPayload),
     ...validateCondition(cleanedPayload),
     ...validateStatus(cleanedPayload),
@@ -303,6 +326,7 @@ export function validateCarUpdatePayloadContract(payload = {}) {
   }
 
   errors.push(...validateOptionalTextFields(cleanedPayload));
+  errors.push(...validateVehicleDetails(cleanedPayload));
 
   if ("condition" in cleanedPayload) {
     errors.push(...validateCondition(cleanedPayload));

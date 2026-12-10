@@ -25,7 +25,7 @@ export async function changePassword(
 
   try {
     const requestOptions: RequestInit = {
-      method: "PATCH",
+      method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         currentPassword: values.currentPassword,

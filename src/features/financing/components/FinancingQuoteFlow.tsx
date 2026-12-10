@@ -44,7 +44,7 @@ export function FinancingQuoteFlow({ vehicle }: { vehicle: Vehicle }) {
     setBusy(true);
     setError("");
     try {
-      const r = await request("/api/finance/calculate", financing),
+      const r = await request("/api/financing/calculate", financing),
         p = await r.json();
       if (!r.ok)
         throw new Error(p.error?.message || p.error || "Unable to calculate.");
@@ -60,7 +60,7 @@ export function FinancingQuoteFlow({ vehicle }: { vehicle: Vehicle }) {
     setBusy(true);
     setError("");
     try {
-      const r = await request("/api/finance/leads", {
+      const r = await request("/api/financing/leads", {
           carId: vehicle.id,
           customerName: name,
           customerPhone: phone,

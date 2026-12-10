@@ -11,5 +11,6 @@ export function mapCarRow(row) {
     output.brand = output.brand ?? output.make;
   }
   if (Object.hasOwn(output, "fuel_type")) output.fuelType = output.fuel_type;
+  if (Object.hasOwn(output, "vehicle_details")) output.vehicleDetails = output.vehicle_details ?? {};
   return output;
 }

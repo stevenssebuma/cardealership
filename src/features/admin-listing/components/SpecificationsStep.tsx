@@ -11,6 +11,7 @@ import type {
   ListingDraft,
   ListingFieldErrors,
 } from "../types";
+import { INVENTORY_DETAIL_FIELDS } from "../../cars/types/inventoryDetails";
 
 type SpecificationsStepProps = {
   draft: ListingDraft;
@@ -137,6 +138,24 @@ export function SpecificationsStep({
         />
 
         <SpecificationField
+          id="listing-transmission"
+          label="Transmission"
+          value={draft.transmission}
+          placeholder="Automatic"
+          maxLength={100}
+          onChange={(value) => onChange("transmission", value)}
+        />
+
+        <SpecificationField
+          id="listing-fuel-type"
+          label="Fuel"
+          value={draft.fuelType}
+          placeholder="Diesel"
+          maxLength={100}
+          onChange={(value) => onChange("fuelType", value)}
+        />
+
+        <SpecificationField
           id="listing-power"
           label="Power"
           value={draft.power}
@@ -187,6 +206,22 @@ export function SpecificationsStep({
             Status uses the shared marketplace vehicle contract.
           </p>
         </div>
+
+        <div className="space-y-2 md:col-span-2">
+          <h3 className="text-lg font-semibold">Inventory reference details</h3>
+          <p className="text-sm text-muted-foreground">Add the reference, registration, and vehicle dimensions shown on the inventory record. Leave unknown details blank.</p>
+        </div>
+        {INVENTORY_DETAIL_FIELDS.map(([key, label]) => (
+          <SpecificationField
+            key={key}
+            id={`listing-${key}`}
+            label={label}
+            value={draft.vehicleDetails[key]}
+            placeholder="Enter detail"
+            maxLength={120}
+            onChange={(value) => onChange("vehicleDetails", { ...draft.vehicleDetails, [key]: value })}
+          />
+        ))}
       </div>
     </fieldset>
   );

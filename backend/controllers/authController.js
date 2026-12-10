@@ -1,12 +1,22 @@
 // backend/controllers/authController.js
 import bcrypt from 'bcryptjs';
-import db from '../config/db.js';
 import { signToken } from '../utils/jwt.js';
+import {
+  createUser,
+  deleteUserById,
+  findUserByEmail,
+  findUserByEmailWithPassword,
+  getUserPasswordById,
+  listUsers,
+  updateUserPassword,
+  updateUserProfile,
+} from '../models/userModel.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ------- REGISTER -------
 export async function register(req, res) {
+  let stage = 'input validation';
   try {
     const { name, email, password } = req.body || {};
 
@@ -22,27 +32,24 @@ export async function register(req, res) {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    const existing = await db.query('SELECT id FROM users WHERE lower(email) = $1', [normalizedEmail]);
-    if (existing.rows.length > 0) {
+    stage = 'database lookup';
+    const existing = await findUserByEmail(normalizedEmail);
+    if (existing) {
       return res.status(409).json({ success: false, message: 'Email already registered' });
     }
 
+    stage = 'password hashing';
     const passwordHash = await bcrypt.hash(password, 10);
-
-    const result = await db.query(
-      `INSERT INTO users (name, email, password, role)
-       VALUES ($1, $2, $3, 'user')
-       RETURNING id, name, email, role, created_at`,
-      [name.trim(), normalizedEmail, passwordHash]
-    );
-
-    const user = result.rows[0];
+    stage = 'account insert';
+    const user = await createUser(name, normalizedEmail, passwordHash, 'user');
+    if (!user) throw new Error('User creation returned no account');
+    stage = 'token creation';
     const token = signToken({ id: user.id, role: user.role });
 
     res.status(201).json({ success: true, message: 'Registered successfully', user, token });
   } catch (err) {
     if (err.code === '23505') return res.status(409).json({ success: false, message: 'Email already registered' });
-    console.error('register error:', err.code || 'AUTH_FAILURE');
+    console.error('register error:', stage, err.code || err.name || 'AUTH_FAILURE');
     res.status(500).json({ success: false, message: 'Registration failed' });
   }
 }
@@ -56,12 +63,7 @@ export async function login(req, res) {
       return res.status(400).json({ success: false, message: 'email and password are required' });
     }
 
-    const result = await db.query(
-      'SELECT id, name, email, password, role FROM users WHERE lower(email) = $1',
-      [email.toLowerCase().trim()]
-    );
-
-    const user = result.rows[0];
+    const user = await findUserByEmailWithPassword(email);
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
@@ -86,6 +88,23 @@ export async function me(req, res) {
   res.json({ success: true, user: req.user });
 }
 
+export async function updateMe(req, res) {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  if (!name || name.length > 120 || !EMAIL_RE.test(email)) {
+    return res.status(400).json({ success: false, message: 'A valid name and email are required' });
+  }
+  try {
+    const user = await updateUserProfile(req.user.id, name, email);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    return res.json({ success: true, message: 'Profile updated successfully', user });
+  } catch (err) {
+    if (err.code === '23505') return res.status(409).json({ success: false, message: 'Email already registered' });
+    console.error('updateMe error:', err.code || 'PROFILE_UPDATE_FAILED');
+    return res.status(500).json({ success: false, message: 'Profile update failed' });
+  }
+}
+
 // ------- LOGOUT -------
 export async function logout(req, res) {
   res.json({ success: true, message: 'Logged out successfully' });
@@ -108,15 +127,14 @@ export async function changePassword(req, res) {
       return res.status(400).json({ success: false, message: 'New password must be at least 6 characters' });
     }
 
-    const result = await db.query('SELECT password FROM users WHERE id = $1', [req.user.id]);
-    const user = result.rows[0];
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    const storedPassword = await getUserPasswordById(req.user.id);
+    if (!storedPassword) return res.status(404).json({ success: false, message: 'User not found' });
 
-    const ok = await bcrypt.compare(currentPassword, user.password);
-    if (!ok) return res.status(401).json({ success: false, message: 'Current password is incorrect' });
+    const ok = await bcrypt.compare(currentPassword, storedPassword);
+    if (!ok) return res.status(403).json({ success: false, message: 'Current password is incorrect' });
 
     const hash = await bcrypt.hash(newPassword, 10);
-    await db.query('UPDATE users SET password = $1 WHERE id = $2', [hash, req.user.id]);
+    await updateUserPassword(req.user.id, hash);
 
     res.json({ success: true, message: 'Password changed successfully' });
   } catch (err) {
@@ -128,10 +146,8 @@ export async function changePassword(req, res) {
 // ------- ADMIN: GET ALL USERS -------
 export async function getAllUsers(req, res) {
   try {
-    const result = await db.query(
-      'SELECT id, name, email, role, created_at FROM users ORDER BY created_at DESC'
-    );
-    res.json({ success: true, count: result.rows.length, users: result.rows });
+    const users = await listUsers();
+    res.json({ success: true, count: users.length, users });
   } catch (err) {
     console.error('getAllUsers error:', err.message);
     res.status(500).json({ success: false, message: 'Failed to fetch users' });
@@ -141,9 +157,8 @@ export async function getAllUsers(req, res) {
 // ------- ADMIN: DELETE USER -------
 export async function deleteUser(req, res) {
   try {
-    const { id } = req.params;
-    const result = await db.query('DELETE FROM users WHERE id = $1 RETURNING id', [id]);
-    if (result.rows.length === 0) {
+    const deletedUser = await deleteUserById(req.params.id);
+    if (!deletedUser) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
     res.json({ success: true, message: 'User deleted' });

@@ -1,27 +1,67 @@
-﻿import {
+import { lazy, Suspense, type ReactNode } from "react";
+import {
   BrowserRouter,
   Navigate,
   Outlet,
   Route,
   Routes,
 } from "react-router-dom";
-import { AuthProvider } from "./context/auth";
-import { lazy, Suspense, type ReactNode } from "react";
+
+import { RouteErrorBoundary, RouteLoading } from "./components/routing/RouteFeedback";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { PublicOnlyRoute } from "./components/auth/PublicOnlyRoute";
+import { AuthProvider } from "./context/auth";
 import { useAuth } from "../features/auth/hooks";
-import { RouteErrorBoundary, RouteLoading } from "./components/routing/RouteFeedback";
 
-const AdminDashboard = lazy(() => import("./components/admin/AdminDashboard").then(m => ({ default: m.AdminDashboard })));
-const LoginPage = lazy(() => import("../pages/Login/LoginPage").then(m => ({ default: m.LoginPage })));
-const RegisterPage = lazy(() => import("../pages/Register"));
-const Admin = lazy(() => import("../pages/Admin"));
-const AdminChatPage = lazy(() => import("../pages/AdminChat/AdminChatPage").then(m => ({ default: m.AdminChatPage })));
-const AdminChatProvider = lazy(() => import("../features/admin-chat/context/AdminChatContext").then(m => ({ default: m.AdminChatProvider })));
-const TestTasks = import.meta.env.DEV ? lazy(() => import("../pages/TestTasks/TestTasks")) : null;
-const HomePage = lazy(() => import("../pages/Home/HomePage").then(m => ({ default: m.HomePage })));
-const SettingsPage = lazy(() => import("../pages/Settings/SettingsPage").then(m => ({ default: m.SettingsPage })));
-const VehicleDetailsPage = lazy(() => import("../pages/Cars/VehicleDetailsPage").then(m => ({ default: m.VehicleDetailsPage })));
+const AdminDashboard = lazy(() =>
+  import("./components/admin/AdminDashboard").then((module) => ({
+    default: module.AdminDashboard,
+  })),
+);
+const AdminChatPage = lazy(() =>
+  import("../pages/AdminChat/AdminChatPage").then((module) => ({
+    default: module.AdminChatPage,
+  })),
+);
+const AdminChatProvider = lazy(() =>
+  import("../features/admin-chat/context/AdminChatContext").then((module) => ({
+    default: module.AdminChatProvider,
+  })),
+);
+const AdminPage = lazy(() =>
+  import("../pages/Admin/AdminPage").then((module) => ({
+    default: module.AdminPage,
+  })),
+);
+const HomePage = lazy(() =>
+  import("../pages/Home/HomePage").then((module) => ({
+    default: module.HomePage,
+  })),
+);
+const LoginPage = lazy(() =>
+  import("../pages/Login/LoginPage").then((module) => ({
+    default: module.LoginPage,
+  })),
+);
+const RegisterPage = lazy(() =>
+  import("../pages/Register/RegisterPage").then((module) => ({
+    default: module.RegisterPage,
+  })),
+);
+const SettingsPage = lazy(() =>
+  import("../pages/Settings/SettingsPage").then((module) => ({
+    default: module.SettingsPage,
+  })),
+);
+const VehicleDetailsPage = lazy(() =>
+  import("../pages/Cars/VehicleDetailsPage").then((module) => ({
+    default: module.VehicleDetailsPage,
+  })),
+);
+
+const TestTasks = (import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV
+  ? lazy(() => import("../pages/TestTasks/TestTasks"))
+  : null;
 
 function AdminChatLayout() {
   const { user } = useAuth();
@@ -39,6 +79,7 @@ function AdminChatLayout() {
 
 function DevelopmentAdminRoute({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+
   return user?.role === "admin" ? <>{children}</> : <Navigate to="/" replace />;
 }
 
@@ -50,11 +91,16 @@ export default function App() {
           <Suspense fallback={<RouteLoading />}>
             <Routes>
               {TestTasks && (
-                <Route path="/test" element={
-                  <ProtectedRoute>
-                    <DevelopmentAdminRoute><TestTasks /></DevelopmentAdminRoute>
-                  </ProtectedRoute>
-                } />
+                <Route
+                  path="/test"
+                  element={
+                    <ProtectedRoute>
+                      <DevelopmentAdminRoute>
+                        <TestTasks />
+                      </DevelopmentAdminRoute>
+                    </ProtectedRoute>
+                  }
+                />
               )}
 
               <Route
@@ -65,7 +111,6 @@ export default function App() {
                   </PublicOnlyRoute>
                 }
               />
-
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/cars/:id" element={<VehicleDetailsPage />} />
 
@@ -77,7 +122,7 @@ export default function App() {
                   </ProtectedRoute>
                 }
               >
-                <Route index element={<Admin />} />
+                <Route index element={<AdminPage />} />
                 <Route path="inventory" element={<AdminDashboard />} />
                 <Route path="chat" element={<AdminChatPage />} />
               </Route>

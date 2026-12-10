@@ -72,10 +72,10 @@ export function AdminFinancingLeads() {
     try {
       const [leadResponse, metricResponse] = await Promise.all([
         authenticatedApiRequest(
-          `/api/finance/leads${status ? `?status=${status}` : ""}`,
+          `/api/financing/leads${status ? `?status=${status}` : ""}`,
           accessToken,
         ),
-        authenticatedApiRequest("/api/finance/leads/metrics", accessToken),
+        authenticatedApiRequest("/api/financing/leads/metrics", accessToken),
       ]);
       const payload = await leadResponse.json();
       const metricPayload = await metricResponse.json();
@@ -102,7 +102,7 @@ export function AdminFinancingLeads() {
     if (!accessToken) return;
     try {
       const response = await authenticatedApiRequest(
-        `/api/finance/leads/${id}`,
+        `/api/financing/leads/${id}`,
         accessToken,
         {
           method: "PATCH",
@@ -137,7 +137,7 @@ export function AdminFinancingLeads() {
     setError("");
     try {
       const response = await authenticatedApiRequest(
-        `/api/finance/leads/${id}`,
+        `/api/financing/leads/${id}`,
         accessToken,
       );
       const payload = await response.json();
@@ -171,7 +171,7 @@ export function AdminFinancingLeads() {
       return;
     try {
       const response = await authenticatedApiRequest(
-        `/api/finance/leads/${lead.id}`,
+        `/api/financing/leads/${lead.id}`,
         accessToken,
         {
           method: "DELETE",

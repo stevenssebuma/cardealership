@@ -11,8 +11,8 @@ import { getAuthenticatedLandingPath, getSafeRedirectPath } from "../../../app/c
 
 export function LoginForm() {
   const navigate = useNavigate();
+  const { login: setAuthenticatedSession } = useAuth();
   const [searchParams] = useSearchParams();
-  const { login: acceptAuthenticatedSession } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -23,15 +23,20 @@ export function LoginForm() {
     event.preventDefault();
     setSubmitting(true);
     setMessage("");
-    const result = await login({ email, password });
-    setMessage(result.message);
-    if (result.success && result.session) {
-      // Persisted storage alone does not update the React authentication provider.
-      acceptAuthenticatedSession(result.session);
-      const destination = getAuthenticatedLandingPath(result.session.user.role);
-      navigate(getSafeRedirectPath(searchParams.get("redirect"), destination), { replace: true });
+    try {
+      const result = await login({ email, password });
+      setMessage(result.message);
+      if (result.success && result.session) {
+        setAuthenticatedSession(result.session);
+        const landingPath = getAuthenticatedLandingPath(result.session.user.role);
+        const destination = result.session.user.role === "admin"
+          ? landingPath
+          : getSafeRedirectPath(searchParams.get("redirect"), landingPath);
+        navigate(destination, { replace: true });
+      }
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitting(false);
   };
 
   return (

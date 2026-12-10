@@ -42,6 +42,8 @@ CREATE TABLE IF NOT EXISTS public.cars (
   is_available BOOLEAN GENERATED ALWAYS AS (lower(status) = 'available') STORED,
   image_url TEXT,
   description TEXT,
+  vehicle_details JSONB NOT NULL DEFAULT '{}'::jsonb
+    CONSTRAINT cars_vehicle_details_object_check CHECK (jsonb_typeof(vehicle_details) = 'object'),
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT cars_vin_format CHECK (vin IS NULL OR vin ~ '^[A-HJ-NPR-Z0-9]{17}$')

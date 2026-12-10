@@ -1,5 +1,5 @@
-import { authenticatedApiRequest } from "../../../api/client";
 import type { TestDriveBookingPayload } from "../types";
+import { authenticatedApiRequest } from "../../../api/client";
 
 export const TEST_DRIVE_BOOKING_ENDPOINT = "/api/bookings/create";
 export const AVAILABLE_TEST_DRIVE_TIMES = [
