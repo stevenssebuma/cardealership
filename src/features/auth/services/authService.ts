@@ -145,11 +145,43 @@ export async function login(credentials: LoginCredentials): Promise<{
 export async function register(credentials: RegisterCredentials): Promise<{
   success: boolean;
   message: string;
+  session?: AuthSession;
 }> {
-  void credentials;
-
-  return {
-    success: false,
-    message: "Registration endpoint connection pending.",
-  };
+  try {
+    const response = await fetch(buildApiUrl("/api/auth/register"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        name: `${credentials.firstName.trim()} ${credentials.lastName.trim()}`.trim(),
+        email: credentials.email.trim(),
+        password: credentials.password,
+      }),
+    });
+    const data = (await response.json().catch(() => ({}))) as {
+      success?: boolean;
+      message?: string;
+      token?: string;
+      user?: { id?: number | string; name?: string; email?: string; role?: string };
+    };
+    if (!response.ok || !data.success) {
+      return { success: false, message: data.message ?? "Registration failed." };
+    }
+    if (!data.token || !data.user || typeof data.user.id === "undefined") {
+      return { success: false, message: "Registration succeeded, but the server returned an incomplete session." };
+    }
+    const session: AuthSession = {
+      accessToken: data.token,
+      user: {
+        id: String(data.user.id),
+        name: data.user.name,
+        email: data.user.email ?? credentials.email.trim().toLowerCase(),
+        role: data.user.role,
+        isAdmin: data.user.role === "admin",
+      },
+    };
+    saveSession(session);
+    return { success: true, message: data.message ?? "Registration successful.", session };
+  } catch {
+    return { success: false, message: "Unable to connect to the authentication server." };
+  }
 }

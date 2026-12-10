@@ -2,14 +2,15 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { register } from "../services";
+import { Label } from "@/components/ui/label";
+import { neonAuthClient } from "../services/neonAuthClient";
 
 export function RegisterForm() {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [currentUser, setCurrentUser] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -17,9 +18,32 @@ export function RegisterForm() {
     setSubmitting(true);
     setMessage("");
 
-    const result = await register({ firstName, lastName, email, password });
-    setMessage(result.message);
-    setSubmitting(false);
+    try {
+      const result = await neonAuthClient.signUp.email({
+        email: email.trim(),
+        password,
+        name: name.trim(),
+      });
+      if (result.error) {
+        setMessage(result.error.message || "Unable to create your account.");
+        return;
+      }
+
+      const session = await neonAuthClient.getSession();
+      if (session.error) {
+        setMessage("Your account was created. Sign in to confirm your session.");
+        return;
+      }
+      const signedInEmail = session.data?.user?.email;
+      setCurrentUser(signedInEmail || null);
+      setMessage(signedInEmail
+        ? "Your account is ready and signed in."
+        : "Your account was created. Check your email if verification is required.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to create your account.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -27,46 +51,61 @@ export function RegisterForm() {
       <div>
         <h2 className="text-3xl font-bold mb-2">Create Account</h2>
         <p className="text-sm text-muted-foreground">
-          Register to book test drives and receive personalised vehicle updates.
+          Create your account with secure email and password sign-up.
         </p>
       </div>
 
       {message && (
-        <div className="rounded-lg border border-border bg-muted/40 p-4 text-sm">{message}</div>
+        <div className="rounded-lg border border-border bg-muted/40 p-4 text-sm" role="status" aria-live="polite">
+          {message}{currentUser && <p className="mt-2 font-medium">Signed in as {currentUser}</p>}
+        </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="space-y-2">
+        <Label htmlFor="signup-name">Full name</Label>
         <Input
-          placeholder="First Name"
-          value={firstName}
-          onChange={(event) => setFirstName(event.target.value)}
+          id="signup-name"
+          name="name"
+          autoComplete="name"
+          placeholder="Full name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
           className="h-12"
-          required
-        />
-        <Input
-          placeholder="Last Name"
-          value={lastName}
-          onChange={(event) => setLastName(event.target.value)}
-          className="h-12"
+          disabled={submitting}
           required
         />
       </div>
+      <div className="space-y-2">
+        <Label htmlFor="signup-email">Email address</Label>
       <Input
+        id="signup-email"
+        name="email"
         type="email"
+        autoComplete="email"
         placeholder="Email Address"
         value={email}
         onChange={(event) => setEmail(event.target.value)}
         className="h-12"
+        disabled={submitting}
         required
       />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="signup-password">Password</Label>
       <Input
+        id="signup-password"
+        name="password"
         type="password"
+        autoComplete="new-password"
         placeholder="Password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
         className="h-12"
+        minLength={8}
+        disabled={submitting}
         required
       />
+      </div>
 
       <Button
         type="submit"
