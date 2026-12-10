@@ -1,4 +1,5 @@
 import type { VehicleCondition, VehicleDrive, VehicleStatus } from "../../cars/types";
+import type { VehicleInventoryDetails } from "../../cars/types/inventoryDetails";
 
 export type ListingWizardStep = "core-details" | "specifications" | "assets" | "review";
 export type ListingCategory = "luxury" | "sport";
@@ -20,6 +21,9 @@ export interface ListingDraft {
   power: string;
   engine: string;
   drive: VehicleDrive;
+  transmission: string;
+  fuelType: string;
+  vehicleDetails: VehicleInventoryDetails;
 }
 
 export interface SelectedListingImage {

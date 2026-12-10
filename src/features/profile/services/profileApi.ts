@@ -8,8 +8,8 @@ import {
 } from "../types";
 import { updateMockProfile } from "./profileMockApi";
 
-export const PROFILE_UPDATE_ENDPOINT = "/api/users/me";
-export const PASSWORD_CHANGE_ENDPOINT = "/api/users/me/password";
+export const PROFILE_UPDATE_ENDPOINT = "/api/auth/me";
+export const PASSWORD_CHANGE_ENDPOINT = "/api/auth/change-password";
 export const BOOKING_HISTORY_ENDPOINT = "/api/bookings/me";
 
 type ProfileUpdateOptions = {

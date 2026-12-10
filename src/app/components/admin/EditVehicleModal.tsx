@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AdminVehicle } from "../../../types/vehicle";
+import { EMPTY_INVENTORY_DETAILS, INVENTORY_DETAIL_FIELDS, type VehicleInventoryDetails } from "../../../features/cars/types/inventoryDetails";
 
 type EditVehicleModalProps = {
   vehicle: AdminVehicle | null;
@@ -23,6 +24,9 @@ type EditVehicleModalProps = {
     price: number;
     condition: string;
     status: VehicleStatus;
+    transmission: string;
+    fuelType: string;
+    vehicleDetails: VehicleInventoryDetails;
   }) => Promise<void> | void;
 };
 
@@ -36,6 +40,9 @@ export function EditVehicleModal({
   const [price, setPrice] = useState("");
   const [condition, setCondition] = useState("New");
   const [status, setStatus] = useState<VehicleStatus>("Available");
+  const [transmission, setTransmission] = useState("");
+  const [fuelType, setFuelType] = useState("");
+  const [vehicleDetails, setVehicleDetails] = useState<VehicleInventoryDetails>({ ...EMPTY_INVENTORY_DETAILS });
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -46,6 +53,9 @@ export function EditVehicleModal({
     setPrice(vehicle.price.toString());
     setCondition(vehicle.condition);
     setStatus(vehicle.status ?? "Available");
+    setTransmission(vehicle.transmission ?? "");
+    setFuelType(vehicle.fuelType ?? "");
+    setVehicleDetails({ ...EMPTY_INVENTORY_DETAILS, ...vehicle.vehicleDetails });
     setError("");
   }, [vehicle]);
 
@@ -73,6 +83,9 @@ export function EditVehicleModal({
         price: parsedPrice,
         condition,
         status,
+        transmission,
+        fuelType,
+        vehicleDetails,
       });
     } catch (saveError) {
       setError(
@@ -167,6 +180,23 @@ export function EditVehicleModal({
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="edit-transmission">Transmission</Label>
+                <Input id="edit-transmission" value={transmission} disabled={isSaving} onChange={(event) => setTransmission(event.target.value)} maxLength={100} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-fuel-type">Fuel</Label>
+                <Input id="edit-fuel-type" value={fuelType} disabled={isSaving} onChange={(event) => setFuelType(event.target.value)} maxLength={100} />
+              </div>
+              {INVENTORY_DETAIL_FIELDS.map(([key, label]) => (
+                <div key={key} className="space-y-2">
+                  <Label htmlFor={`edit-${key}`}>{label}</Label>
+                  <Input id={`edit-${key}`} value={vehicleDetails[key]} disabled={isSaving} onChange={(event) => setVehicleDetails((current) => ({ ...current, [key]: event.target.value }))} maxLength={120} />
+                </div>
+              ))}
             </div>
           </div>
         )}

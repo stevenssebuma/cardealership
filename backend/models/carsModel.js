@@ -129,6 +129,7 @@ export const createCar = async (data) => {
     power,
     engine,
     drive,
+    vehicleDetails = {},
     images = [],
   } = data;
 
@@ -150,10 +151,11 @@ export const createCar = async (data) => {
         status,
         description,
         transmission,
-        fuel_type
+        fuel_type,
+        vehicle_details
       )
       VALUES (
-        $1,$2,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15
+        $1,$2,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb
       )
       RETURNING id;
     `;
@@ -174,6 +176,7 @@ export const createCar = async (data) => {
       description ?? null,
       transmission ?? null,
       fuelType ?? null,
+      JSON.stringify(vehicleDetails),
     ]);
 
     const carId = carResult.rows[0].id;
@@ -244,6 +247,7 @@ export const updateCar = async (id, data) => {
   );
   if (data.make !== undefined) carEntries.push(["brand", data.make]);
   if (data.fuelType !== undefined) carEntries.push(["fuel_type", data.fuelType]);
+  if (data.vehicleDetails !== undefined) carEntries.push(["vehicle_details", JSON.stringify(data.vehicleDetails)]);
 
   const specEntries = Object.entries(data).filter(
     ([field, value]) => specFields.includes(field) && value !== undefined,
@@ -261,7 +265,7 @@ export const updateCar = async (id, data) => {
 
     if (carEntries.length > 0) {
       const assignments = carEntries.map(
-        ([field], index) => `${field} = $${index + 1}`,
+        ([field], index) => `${field} = $${index + 1}${field === "vehicle_details" ? "::jsonb" : ""}`,
       );
 
       const values = carEntries.map(([, value]) => value);

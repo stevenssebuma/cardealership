@@ -23,6 +23,7 @@ import carsRoutes from './routes/carsRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import exchangeRateRoutes from './routes/exchangeRateRoutes.js';
+import financingRoutes from './routes/financingRoutes.js';
 import { attachExchangeRateWorker } from './workers/exchangeRateWorkerLifecycle.js';
 
 const app = express();
@@ -64,11 +65,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use((req, res, next) => {
-  console.info('Incoming request', {
-    method: req.method,
-    path: req.originalUrl,
-    timestamp: new Date().toISOString()
-  });
+  if (process.env.NODE_ENV === 'test' || process.env.LOG_REQUESTS === 'true') {
+    console.info('Incoming request', {
+      method: req.method,
+      path: req.originalUrl,
+      timestamp: new Date().toISOString()
+    });
+  }
   next();
 });
 
@@ -80,6 +83,7 @@ app.use('/api/cars', carsRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/exchange-rates', exchangeRateRoutes);
+app.use('/api/financing', financingRoutes);
 
 // ============================================
 // HEALTH CHECK
@@ -109,7 +113,9 @@ app.get('/api/health', (req, res) => {
       'PUT  /api/admin/cars/:id/reject',
       'PUT  /api/admin/cars/:id',
       'DELETE /api/admin/cars/:id',
-      'GET  /api/exchange-rates'
+      'GET  /api/exchange-rates',
+      'POST /api/financing/calculate',
+      'POST /api/financing/leads'
     ]
   });
 });
@@ -183,17 +189,7 @@ app.use((err, req, res, next) => {
 // START SERVER
 // ============================================
 const server = app.listen(PORT, () => {
-  console.log('========================================');
-  console.log(`?? Panda Motors API running on http://localhost:${PORT}`);
-  console.log(`?? Health check: http://localhost:${PORT}/api/health`);
-  console.log('========================================');
-  console.log('\n?? Routes loaded:');
-  console.log('   /api/auth');
-  console.log('   /api/cars');
-  console.log('   /api/bookings');
-  console.log('   /api/admin');
-  console.log('   /api/exchange-rates');
-  console.log('========================================\n');
+  console.log(`API listening on port ${PORT}`);
 });
 attachExchangeRateWorker(server);
 

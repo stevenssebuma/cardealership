@@ -33,9 +33,13 @@ function parseDatabaseUrl(value, label) {
   }
   // Arbitrary connection options can override the host, DB or TLS settings.
   for (const key of url.searchParams.keys()) {
-    if (key !== "sslmode" || url.searchParams.getAll(key).length !== 1) {
+    if (!["sslmode", "channel_binding"].includes(key) || url.searchParams.getAll(key).length !== 1) {
       throw configError(`${label} contains an unsupported connection option.`);
     }
+  }
+  const channelBinding = url.searchParams.get("channel_binding") || "";
+  if (channelBinding && channelBinding !== "require") {
+    throw configError(`${label} specifies an unsupported channel binding mode.`);
   }
   const database = decode(url.pathname.slice(1), label);
   if (!database || database.includes("/")) {
@@ -51,6 +55,7 @@ function parseDatabaseUrl(value, label) {
     user: decode(url.username, label),
     password: decode(url.password, label),
     sslmode: url.searchParams.get("sslmode") || "",
+    enableChannelBinding: channelBinding === "require",
   };
 }
 
@@ -137,6 +142,7 @@ export function buildPoolConfig(env = process.env) {
     database: target.database,
     user: target.user,
     password: target.password,
+    enableChannelBinding: target.enableChannelBinding,
     ssl: sslConfig(target, env),
     max: integerSetting(env, "DB_POOL_MAX", 5, 1, 50),
     connectionTimeoutMillis: integerSetting(env, "DB_CONNECT_TIMEOUT_MS", 10000, 100, 120000),

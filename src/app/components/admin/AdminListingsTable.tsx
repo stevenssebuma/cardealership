@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import type { AdminVehicle } from "../../../types/vehicle";
 import type { VehicleStatus } from "../../lib/adminInventory";
 import { authenticatedApiRequest } from "../../../api/client";
@@ -44,6 +43,10 @@ type ApiCar = {
   drive?: string | null;
   primary_image?: string | null;
   images?: ApiCarImage[];
+  transmission?: string | null;
+  fuelType?: string | null;
+  vehicleDetails?: Record<string, string>;
+  vehicle_details?: Record<string, string>;
 };
 
 type CarsApiResponse = {
@@ -56,49 +59,16 @@ type CarsApiResponse = {
   };
 };
 
-function formatUGX(amount: number) {
-  if (amount >= 1_000_000_000) {
-    return `UGX ${(amount / 1_000_000_000).toFixed(1)}B`;
-  }
-
-  if (amount >= 1_000_000) {
-    return `UGX ${(amount / 1_000_000).toFixed(0)}M`;
-  }
-
-  return `UGX ${amount.toLocaleString()}`;
-}
-
-function getVehicleStatus(vehicle: AdminVehicle): VehicleStatus {
-  if (
-    vehicle.status === "Available" ||
-    vehicle.status === "Pending Test Drive" ||
-    vehicle.status === "Reserved" ||
-    vehicle.status === "Sold" ||
-    vehicle.status === "Pending" ||
-    vehicle.status === "Rejected" ||
-    vehicle.status === "Unknown"
-  ) {
-    return vehicle.status;
-  }
-
-  return "Unknown";
-}
-
-function getStatusBadgeClass(status: VehicleStatus) {
-  if (status === "Available") {
-    return "bg-green-600 text-white hover:bg-green-700";
-  }
-
-  if (status === "Pending Test Drive") {
-    return "bg-yellow-500 text-black hover:bg-yellow-600";
-  }
-
-  if (status === "Reserved") {
-    return "bg-blue-600 text-white hover:bg-blue-700";
-  }
-
-  return "bg-muted text-muted-foreground hover:bg-muted";
-}
+const INVENTORY_COLUMNS = [
+  ["refNo", "Ref. No."], ["mileage", "Mileage"], ["chassisNo", "Chassis No."],
+  ["engineCode", "Engine Code"], ["modelCode", "Model Code"], ["steering", "Steering"],
+  ["engineSize", "Engine Size"], ["color", "Ext. Color"], ["location", "Location"],
+  ["fuel", "Fuel"], ["versionClass", "Version/Class"], ["seats", "Seats"],
+  ["drive", "Drive"], ["doors", "Doors"], ["transmission", "Transmission"],
+  ["m3", "M3"], ["registrationYearMonth", "Registration Year/month"],
+  ["dimension", "Dimension"], ["manufactureYearMonth", "Manufacture Year/month"],
+  ["weight", "Weight"], ["maxCapacity", "Max.Cap"], ["subRefNo", "Sub Ref No"],
+] as const;
 
 function getImageUrl(car: ApiCar): string {
   if (car.primary_image) {
@@ -152,6 +122,9 @@ function mapApiCarToAdminVehicle(car: ApiCar): AdminVehicle {
         ? parsedMileage
         : null,
     color: car.color ?? null,
+    transmission: car.transmission ?? null,
+    fuelType: car.fuelType ?? null,
+    vehicleDetails: (car.vehicleDetails ?? car.vehicle_details ?? {}) as AdminVehicle["vehicleDetails"],
     condition: car.condition?.trim() || "Unknown",
     status,
     description: car.description ?? null,
@@ -241,6 +214,9 @@ export function AdminListingsTable() {
     price: number;
     condition: string;
     status: VehicleStatus;
+    transmission: string;
+    fuelType: string;
+    vehicleDetails: NonNullable<AdminVehicle["vehicleDetails"]>;
   }) {
     if (!vehicleToEdit || !accessToken) {
       return;
@@ -258,7 +234,11 @@ export function AdminListingsTable() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(updates),
+          body: JSON.stringify({
+            ...updates,
+            transmission: updates.transmission.trim() || null,
+            fuelType: updates.fuelType.trim() || null,
+          }),
         },
       );
 
@@ -392,44 +372,46 @@ export function AdminListingsTable() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Vehicle</TableHead>
-              <TableHead>Make</TableHead>
-              <TableHead>Model</TableHead>
-              <TableHead>Year</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead>Condition</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Drive</TableHead>
+              {INVENTORY_COLUMNS.map(([, label]) => (
+                <TableHead key={label} className="whitespace-nowrap">{label}</TableHead>
+              ))}
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
 
           <TableBody>
             {listings.map((listing) => {
-              const status = getVehicleStatus(listing);
-
+              const values: Record<string, string> = {
+                refNo: listing.vehicleDetails?.refNo ?? "",
+                mileage: listing.mileage == null ? "" : `${listing.mileage.toLocaleString()} km`,
+                chassisNo: listing.vehicleDetails?.chassisNo ?? listing.vin ?? "",
+                engineCode: listing.vehicleDetails?.engineCode ?? "",
+                modelCode: listing.vehicleDetails?.modelCode ?? "",
+                steering: listing.vehicleDetails?.steering ?? "",
+                engineSize: listing.vehicleDetails?.engineSize ?? listing.specs.engine,
+                color: listing.color ?? "",
+                location: listing.vehicleDetails?.location ?? "",
+                fuel: listing.fuelType ?? "",
+                versionClass: listing.vehicleDetails?.versionClass ?? "",
+                seats: listing.vehicleDetails?.seats ?? "",
+                drive: listing.specs.drive,
+                doors: listing.vehicleDetails?.doors ?? "",
+                transmission: listing.transmission ?? "",
+                m3: listing.vehicleDetails?.m3 ?? "",
+                registrationYearMonth: listing.vehicleDetails?.registrationYearMonth ?? "",
+                dimension: listing.vehicleDetails?.dimension ?? "",
+                manufactureYearMonth: listing.vehicleDetails?.manufactureYearMonth ?? "",
+                weight: listing.vehicleDetails?.weight ?? "",
+                maxCapacity: listing.vehicleDetails?.maxCapacity ?? "",
+                subRefNo: listing.vehicleDetails?.subRefNo ?? "",
+              };
               return (
                 <TableRow key={listing.id}>
-                  <TableCell className="font-medium">{listing.name}</TableCell>
-
-                  <TableCell>{listing.make}</TableCell>
-
-                  <TableCell>{listing.model || "—"}</TableCell>
-
-                  <TableCell>{listing.year}</TableCell>
-
-                  <TableCell>{formatUGX(listing.price)}</TableCell>
-
-                  <TableCell>{listing.condition}</TableCell>
-
-                  <TableCell>
-                    <Badge className={getStatusBadgeClass(status)}>
-                      {status}
-                    </Badge>
-                  </TableCell>
-
-                  <TableCell>{listing.specs.drive || "—"}</TableCell>
-
+                  {INVENTORY_COLUMNS.map(([key]) => (
+                    <TableCell key={key} className="whitespace-nowrap">
+                      {values[key] || "—"}
+                    </TableCell>
+                  ))}
                   <TableCell>
                     <div className="flex justify-end gap-2">
                       <Button
@@ -440,7 +422,6 @@ export function AdminListingsTable() {
                       >
                         Edit
                       </Button>
-
                       <Button
                         type="button"
                         variant="destructive"

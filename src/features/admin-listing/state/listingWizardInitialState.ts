@@ -4,6 +4,7 @@ import type {
   ListingWizardStep,
   SelectedListingImage,
 } from "../types";
+import { EMPTY_INVENTORY_DETAILS } from "../../cars/types/inventoryDetails";
 
 export const LISTING_WIZARD_STEPS: readonly ListingWizardStep[] = [
   "core-details",
@@ -39,6 +40,9 @@ export const EMPTY_LISTING_DRAFT: ListingDraft = {
   power: "",
   engine: "",
   drive: "4WD",
+  transmission: "",
+  fuelType: "",
+  vehicleDetails: { ...EMPTY_INVENTORY_DETAILS },
 };
 
 export function createInitialListingWizardState():

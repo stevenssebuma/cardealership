@@ -1,4 +1,5 @@
 import type { VehicleStatus } from "../../src/app/lib/adminInventory";
+import type { VehicleInventoryDetails } from "../features/cars/types/inventoryDetails";
 
 export type AdminVehicle = {
   id: number;
@@ -12,6 +13,9 @@ export type AdminVehicle = {
   price: number;
   mileage?: number | null;
   color?: string | null;
+  transmission?: string | null;
+  fuelType?: string | null;
+  vehicleDetails?: VehicleInventoryDetails;
   condition: string;
   status?: VehicleStatus;
   description?: string | null;

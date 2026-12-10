@@ -20,6 +20,7 @@ type RawBooking = {
   car_id?: string | number;
   carId?: string | number;
   car_model?: string;
+  car_name?: string;
   carModel?: string;
   vehicleName?: string;
   booking_date?: string;
@@ -73,7 +74,7 @@ function normalizeBooking(item: RawBooking): BookingHistoryItem {
     id: String(item.id ?? item._id ?? ""),
     vehicleId: String(item.car_id ?? item.carId ?? ""),
     vehicleName:
-      item.vehicleName ?? item.car_model ?? item.carModel ?? "Vehicle",
+      item.vehicleName ?? item.car_name ?? item.car_model ?? item.carModel ?? "Vehicle",
     date,
     time: String(item.time_slot ?? item.timeSlot ?? ""),
     status,

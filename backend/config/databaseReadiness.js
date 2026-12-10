@@ -3,7 +3,7 @@ import { inspectIndexes } from './indexes.js';
 
 export const REQUIRED_SCHEMA = Object.freeze({
   users: 'id name email password role created_at',
-  cars: 'id name brand make model vin type category year price mileage color condition transmission fuel_type status is_available image_url description created_at updated_at',
+  cars: 'id name brand make model vin type category year price mileage color condition transmission fuel_type status is_available image_url description vehicle_details created_at updated_at',
   car_specs: 'id car_id power engine drive created_at updated_at',
   car_images: 'id car_id image_url image_type created_at',
   bookings: 'id user_id car_id booking_date time_slot notes status created_at updated_at',

@@ -83,6 +83,9 @@ class LiveListingService implements ListingService {
       power: draft.power.trim(),
       engine: draft.engine.trim(),
       drive: draft.drive,
+      transmission: draft.transmission.trim() || null,
+      fuelType: draft.fuelType.trim() || null,
+      vehicleDetails: draft.vehicleDetails,
     };
 
     try {

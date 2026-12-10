@@ -34,6 +34,10 @@ npm start
   **not** an upgrade or an authorization to run DDL on production.
 - `db:indexes` verifies valid/ready canonical index names. It does not
   repair them or perform DDL. Any repair requires an approved migration.
+- Existing databases need the additive
+  `migrations/20261210_vehicle_inventory_details.sql` migration before
+  vehicle reference details can be saved. Apply it to the intended database
+  using the project's controlled migration procedure, then check `/api/ready`.
 - `GET /api/health` is process liveness. `GET /api/ready` returns 200 only
   when required tables, columns, table privileges and explicit indexes
   exist, otherwise 503. Neither endpoint changes the database. A readiness

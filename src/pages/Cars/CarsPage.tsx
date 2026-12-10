@@ -3,14 +3,18 @@ import {
   VehicleInventorySection,
   VehicleSearchSection,
 } from "@/features/cars/components";
-import { LoadingSpinner } from "@/components/common/LoadingSpinner/LoadingSpinner";
+import { VehicleInventorySkeleton } from "@/features/cars/components/VehicleInventorySkeleton";
 
 export function CarsPage() {
   const { vehicles, loading, error } = useCars();
   const filters = useVehicleFilters(vehicles);
 
   if (loading) {
-    return <LoadingSpinner />;
+    return (
+      <div className="mt-20 px-6 lg:px-8">
+        <VehicleInventorySkeleton />
+      </div>
+    );
   }
 
   if (error) {

@@ -132,3 +132,4 @@ export const withTransaction = db.withTransaction;
 export const verifyDatabaseConnection = db.verifyDatabaseConnection;
 export const closeDatabase = db.close;
 export default db;
+
