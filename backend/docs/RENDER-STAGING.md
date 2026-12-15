@@ -30,8 +30,8 @@ file, not command-line literals or terminal screenshots.
 ```bash
 npm ci
 npm run db:test
-npm run db:init -- --confirm cardealership_s17_staging
-npm run db:seed -- --confirm cardealership_s17_staging
+npm run db:init -- -- --confirm cardealership_s17_staging
+npm run db:seed -- -- --confirm cardealership_s17_staging
 npm run db:check
 ```
 
@@ -93,7 +93,7 @@ The stage-only /api/staging-info response exposes the deployment
 identifier and SHA but no credentials. /api/ready must return 200.
 
 ```bash
-npm run staging:smoke -- --url "$STAGING_URL" --confirm-host "$STAGING_HOST" --deployment s17-panda-staging --revision "$STAGING_COMMIT" --origin http://localhost:5173 --exchange disabled
+npm run staging:smoke -- -- --url "$STAGING_URL" --confirm-host "$STAGING_HOST" --deployment s17-panda-staging --revision "$STAGING_COMMIT" --origin http://localhost:5173 --exchange disabled
 ```
 
 Set STAGING_URL to the exact assigned HTTPS origin without slash,

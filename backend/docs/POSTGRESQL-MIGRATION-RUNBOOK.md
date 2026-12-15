@@ -53,7 +53,7 @@ it like a database backup. Do not commit or transmit it in a PR.
 For a frozen SQLite copy:
 
 ```bash
-npm run db:migration:export -- sqlite --source /private/legacy-copy.sqlite --out /private/snapshot.json --assume-utc
+npm run db:migration:export -- sqlite -- --source /private/legacy-copy.sqlite --out /private/snapshot.json --assume-utc
 ```
 
 For a frozen PostgreSQL clone named `cardealership_source_staging`, first
@@ -61,7 +61,7 @@ configure NODE_ENV=staging, DATABASE_URL and
 STAGING_DATABASE_NAME=cardealership_source_staging for that clone:
 
 ```bash
-npm run db:migration:export -- postgresql --confirm cardealership_source_staging --out /private/snapshot.json --assume-utc
+npm run db:migration:export -- postgresql -- --confirm cardealership_source_staging --out /private/snapshot.json --assume-utc
 ```
 
 The UTC switch explicitly confirms the source policy for timestamps without
@@ -85,7 +85,7 @@ Set the shell variable SNAPSHOT_SHA256 to the exact digest reported by the
 exporter, then run:
 
 ```bash
-npm run db:migration:import -- --confirm cardealership_migration_staging --file /private/snapshot.json --sha256 "$SNAPSHOT_SHA256"
+npm run db:migration:import -- -- --confirm cardealership_migration_staging --file /private/snapshot.json --sha256 "$SNAPSHOT_SHA256"
 ```
 
 Without `--apply`, all canonical DDL, typed inserts, constraints, identity

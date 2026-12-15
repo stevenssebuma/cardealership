@@ -12,6 +12,7 @@
     "db:check": "node check-db.js",
     "db:test": "node test-db.js",
     "db:indexes": "node scripts/ensureCarSearchIndexes.js",
+    "db:migrate": "node scripts/applyMigration.js",
     "db:admin": "node reset-admin.js",
     "db:migration:export": "node scripts/exportMigrationSnapshot.js",
     "db:migration:import": "node scripts/migrateLegacySnapshot.js",

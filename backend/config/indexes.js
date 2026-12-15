@@ -13,6 +13,12 @@ export const REQUIRED_INDEXES = Object.freeze([
   'bookings_user_id_idx','bookings_status_index',
   'financing_leads_status_created_idx','financing_leads_active_status_created_idx',
   'financing_leads_car_id_idx','financing_leads_user_id_idx',
+  'export_vehicles_status_idx','export_vehicles_country_idx','export_vehicles_created_idx',
+  'export_quotes_vehicle_idx','export_quotes_status_idx','export_payments_order_idx','export_payments_status_idx',
+  'export_cap_vehicle_idx','export_cap_stage_idx','export_cap_quote_order_unique_idx','export_promotions_active_idx',
+  'export_vehicles_featured_idx','storefront_announcements_active_idx','storefront_inquiries_created_idx','storefront_inquiries_vehicle_idx',
+  'storefront_newsletters_email_unique_idx','storefront_searches_created_idx','buyer_testimonials_published_idx',
+  'storefront_favorites_client_idx','storefront_recently_viewed_client_idx','storefront_faqs_published_idx','storefront_editorial_published_idx',
 ]);
 export async function inspectIndexes(database = db) {
   const result = await database.query(`SELECT i.relname AS indexname

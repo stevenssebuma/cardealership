@@ -111,7 +111,7 @@ The backend requires PostgreSQL for persistent users, inventory, and database-ba
 For a newly created, empty development database, run from `backend/`:
 
 ```bash
-npm run db:init -- --confirm cardealership_dev
+npm run db:init -- -- --confirm cardealership_dev
 npm run db:check
 ```
 
