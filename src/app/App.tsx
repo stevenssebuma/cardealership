@@ -58,6 +58,11 @@ const VehicleDetailsPage = lazy(() =>
     default: module.VehicleDetailsPage,
   })),
 );
+const StorefrontVehiclePage = lazy(() =>
+  import("../features/storefront/StorefrontVehiclePage").then((module) => ({
+    default: module.StorefrontVehiclePage,
+  })),
+);
 
 const TestTasks = (import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV
   ? lazy(() => import("../pages/TestTasks/TestTasks"))
@@ -113,6 +118,7 @@ export default function App() {
               />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/cars/:id" element={<VehicleDetailsPage />} />
+              <Route path="/vehicles/:id" element={<StorefrontVehiclePage />} />
 
               <Route
                 path="/Admin"

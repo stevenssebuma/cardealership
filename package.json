@@ -61,7 +61,8 @@
     "test:sprint8-regression": "npm run test:regression && node backend/tests/carPayloadValidation.manual.js && npm run test:image-optimization-contract && npm --prefix backend run test:car-image-cleanup",
     "test:sprint8-full": "npm run test:sprint8-targeted && npm run test:sprint8-regression",
     "test:image-optimization-contract": "node backend/tests/imageOptimizationContract.manual.js",
-    "test:login-interface": "tsx src/tests/loginInterface.manual.ts"
+    "test:login-interface": "tsx src/tests/loginInterface.manual.ts",
+    "test:logout": "tsx src/tests/logoutWorkflow.manual.ts"
   },
   "dependencies": {
     "@neon/auth": "^0.8.2",

@@ -1,25 +1,14 @@
-# Admin Dashboard Planning
+# Admin Dashboard
 
-This directory is for Edwin's second assigned user story:
+`AdminDashboard.tsx` provides the authenticated export operations workspace at
+`/Admin/inventory`. Its inventory, quotes, payments, shipment milestones, and
+promotion records are loaded and saved through the admin export API.
 
-Admin Dashboard & Operations Control Panel.
+The workspace requires the additive PostgreSQL migration
+`backend/migrations/20261212_export_operations.sql` and
+`backend/migrations/20261214_public_storefront.sql` on existing databases.
 
-## Planned components
+## Supporting components
 
-- `AdminDashboard.tsx`
 - `AdminListingsTable.tsx`
 - `DeleteConfirmModal.tsx`
-
-## Planned supporting helper
-
-- `src/app/lib/auth.ts`
-
-## Notes
-
-This branch intentionally does not include the test-drive scheduler implementation.
-
-The scheduler work is already isolated in:
-
-```text
-feature/test-drive-scheduler
-```

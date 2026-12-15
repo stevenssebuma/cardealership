@@ -7,7 +7,7 @@ interface CurrencyContextValue extends RateState {
   currency: Currency;
   setCurrency: (currency: Currency) => void;
   retry: () => void;
-  activate: () => () => void;
+  activate: (forceRates?: boolean) => () => void;
   rate: number | null;
 }
 const CurrencyContext = createContext<CurrencyContextValue>({ currency: "UGX", setCurrency: () => {}, retry: () => {}, activate: () => () => {}, phase: "idle", snapshot: null, rate: 1 });
@@ -19,10 +19,15 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<RateState>(empty);
   const [generation, setGeneration] = useState(0);
   const [activeViews, setActiveViews] = useState(0);
-  const needsRates = currency !== "UGX" && activeViews > 0;
-  const activate = useCallback(() => {
+  const [rateViews, setRateViews] = useState(0);
+  const needsRates = activeViews > 0 && (currency !== "UGX" || rateViews > 0);
+  const activate = useCallback((forceRates = false) => {
     setActiveViews(value => value + 1);
-    return () => setActiveViews(value => Math.max(0, value - 1));
+    if (forceRates) setRateViews(value => value + 1);
+    return () => {
+      setActiveViews(value => Math.max(0, value - 1));
+      if (forceRates) setRateViews(value => Math.max(0, value - 1));
+    };
   }, []);
   const setCurrency = useCallback((next: Currency) => {
     if (!isCurrency(next)) return;

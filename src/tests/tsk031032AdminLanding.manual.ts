@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
-import { getAuthenticatedLandingPath, getSafeRedirectPath } from "../app/components/auth/routeAccess";
+import { getAuthenticatedDestination, getAuthenticatedLandingPath } from "../app/components/auth/routeAccess";
 import { readFileSync } from "node:fs";
 
-assert.equal(getAuthenticatedLandingPath("admin"), "/Admin/inventory");
-assert.equal(getAuthenticatedLandingPath("user"), "/");
-assert.equal(getAuthenticatedLandingPath(undefined), "/");
-assert.equal(getSafeRedirectPath(null, getAuthenticatedLandingPath("admin")), "/Admin/inventory");
-assert.equal(getSafeRedirectPath("/cars/1", getAuthenticatedLandingPath("admin")), "/cars/1");
-assert.equal(getSafeRedirectPath("//evil.example", getAuthenticatedLandingPath("admin")), "/Admin/inventory");
+assert.equal(getAuthenticatedLandingPath(), "/");
+assert.equal(getAuthenticatedDestination(null, "admin"), "/");
+assert.equal(getAuthenticatedDestination("/Admin/inventory", "admin"), "/");
+assert.equal(getAuthenticatedDestination("/cars/1", "user"), "/cars/1");
+assert.equal(getAuthenticatedDestination("//evil.example", "user"), "/");
 const publicOnly = readFileSync("src/app/components/auth/PublicOnlyRoute.tsx", "utf8");
 const loginForm = readFileSync("src/features/auth/components/LoginForm.tsx", "utf8");
-assert.ok(publicOnly.includes("const fallback = getAuthenticatedLandingPath(user?.role)"));
-assert.ok(loginForm.includes("const destination = getAuthenticatedLandingPath(result.session.user.role)"));
-console.log(JSON.stringify({suite:"tsk031032AdminLanding",passed:8,failed:0}));
+const adminLink = readFileSync("src/features/auth/components/AdminDashboardLink.tsx", "utf8");
+assert.ok(publicOnly.includes("getAuthenticatedDestination(searchParams.get(\"redirect\"), user?.role)"));
+assert.ok(loginForm.includes("getAuthenticatedDestination(searchParams.get(\"redirect\"), result.session.user.role)"));
+assert.ok(adminLink.includes('user?.role !== "admin"'));
+assert.ok(adminLink.includes('to="/Admin/inventory"'));
+console.log(JSON.stringify({suite:"tsk031032AdminLanding",passed:9,failed:0}));

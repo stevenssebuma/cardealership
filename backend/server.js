@@ -24,6 +24,8 @@ import bookingRoutes from './routes/bookingRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import exchangeRateRoutes from './routes/exchangeRateRoutes.js';
 import financingRoutes from './routes/financingRoutes.js';
+import exportOperationsRoutes from './routes/exportOperationsRoutes.js';
+import storefrontRoutes from './routes/storefrontRoutes.js';
 import { attachExchangeRateWorker } from './workers/exchangeRateWorkerLifecycle.js';
 
 const app = express();
@@ -84,6 +86,8 @@ app.use('/api/bookings', bookingRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/exchange-rates', exchangeRateRoutes);
 app.use('/api/financing', financingRoutes);
+app.use('/api/admin/export', exportOperationsRoutes);
+app.use('/api/storefront', storefrontRoutes);
 
 // ============================================
 // HEALTH CHECK

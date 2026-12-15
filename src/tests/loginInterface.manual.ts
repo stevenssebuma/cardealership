@@ -11,7 +11,7 @@ assert.equal(form.includes('htmlFor="login-password"'), true);
 assert.equal(form.includes('autoComplete="email"'), true);
 assert.equal(form.includes('autoComplete="current-password"'), true);
 assert.equal(form.includes('aria-live="polite"'), true);
-assert.equal(form.includes("getSafeRedirectPath"), true);
+assert.equal(form.includes("getAuthenticatedDestination"), true);
 assert.equal(form.includes("showPassword"), true);
 assert.equal(form.includes("disabled={submitting}"), true);
 assert.equal(existsSync("src/pages/Login.tsx"), false);

@@ -20,14 +20,14 @@ database; replace the confirmation name with your exact dedicated target.
 
 ```bash
 npm run db:test
-npm run db:init -- --confirm cardealership_dev
+npm run db:init -- -- --confirm cardealership_dev
 npm run db:check
 npm run db:indexes
 npm start
 ```
 
 - `db:test` checks connectivity only; `db:check` reports schema readiness and
-  counts for the eight canonical tables, without customer rows.
+  table counts without returning customer rows.
 - `db:init` executes the canonical `scripts/schema.sql` only on an empty
   public schema, under an advisory lock. It returns ALREADY_INITIALIZED
   on a ready schema; a nonempty incomplete database fails closed. This is
@@ -38,6 +38,26 @@ npm start
   `migrations/20261210_vehicle_inventory_details.sql` migration before
   vehicle reference details can be saved. Apply it to the intended database
   using the project's controlled migration procedure, then check `/api/ready`.
+- Existing databases also need the additive
+  `migrations/20261212_export_operations.sql` migration before using the
+  export operations dashboard. It creates the vehicles, quotes/orders,
+  payments, CAP shipments, and promotions tables and indexes. Apply it using
+  the controlled migration procedure, then check `/api/ready`.
+- For a dedicated development, test, or staging database, the allowlisted
+  migration runner applies these additive SQL files only after exact database
+  confirmation. Example: `npm run db:migrate --
+  20261214_public_storefront.sql -- --confirm cardealership_dev`. Never point
+  this command at a production database.
+- The public export storefront also needs
+  `migrations/20261214_public_storefront.sql` after the export operations
+  migration. It adds public inventory specifications, announcements,
+  inquiry/newsletter/search persistence, testimonials, and their indexes.
+  Apply it using the controlled migration procedure, then check `/api/ready`.
+- Existing databases also need
+  `migrations/20261214_pm_branding.sql` after the public storefront migration.
+  It converts seller and promotion values to PM branding and renames the
+  `bf_points` vehicle column to `pm_points`. Apply it using the controlled
+  migration procedure, then check `/api/ready`.
 - `GET /api/health` is process liveness. `GET /api/ready` returns 200 only
   when required tables, columns, table privileges and explicit indexes
   exist, otherwise 503. Neither endpoint changes the database. A readiness
@@ -47,8 +67,8 @@ npm start
 ## Synthetic fixtures and staging administrator
 
 ```bash
-npm run db:seed -- --confirm cardealership_dev
-npm run db:admin -- --confirm cardealership_dev
+npm run db:seed -- -- --confirm cardealership_dev
+npm run db:admin -- -- --confirm cardealership_dev
 ```
 
 Provide ADMIN_EMAIL and ADMIN_PASSWORD through a secure environment

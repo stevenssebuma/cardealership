@@ -1,11 +1,3 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
 export type DeleteVehicle = {
@@ -64,30 +56,17 @@ export function DeleteConfirmModal({
   onOpenChange,
   onConfirm,
 }: DeleteConfirmModalProps) {
-  if (!vehicle) {
+  if (!vehicle || !open) {
     return null;
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(nextOpen) => {
-        if (!isDeleting) {
-          onOpenChange(nextOpen);
-        }
-      }}
-    >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Confirm Vehicle Removal</DialogTitle>
-
-          <DialogDescription>
-            This permanently removes the selected vehicle from dealership
-            inventory. This action cannot be undone.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+    <section role="alertdialog" aria-labelledby="delete-vehicle-title" aria-describedby="delete-vehicle-description" className="my-5 rounded-xl border border-amber-300 bg-amber-50 p-4 shadow-sm sm:p-5">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 id="delete-vehicle-title" className="text-lg font-semibold text-foreground">Confirm Vehicle Removal</h2>
+          <p id="delete-vehicle-description" className="mt-1 text-sm text-muted-foreground">This permanently removes the selected vehicle from dealership inventory. This action cannot be undone.</p>
+          <div className="mt-4 rounded-lg border border-border bg-white p-4 space-y-2">
           <p className="font-semibold text-foreground">
             {getVehicleLabel(vehicle)}
           </p>
@@ -111,34 +90,35 @@ export function DeleteConfirmModal({
           <p className="text-sm font-medium text-primary">
             {formatUGX(vehicle.price)}
           </p>
-        </div>
-
-        {error && (
-          <div className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-medium text-red-700">
-            {error}
           </div>
-        )}
 
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isDeleting}
-            onClick={() => onOpenChange(false)}
-          >
-            Cancel
-          </Button>
+          {error && (
+            <div role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-medium text-red-700">
+              {error}
+            </div>
+          )}
 
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={isDeleting}
-            onClick={() => void onConfirm()}
-          >
-            {isDeleting ? "Deleting..." : "Confirm Delete"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isDeleting}
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={isDeleting}
+              onClick={() => void onConfirm()}
+            >
+              {isDeleting ? "Deleting..." : "Confirm Delete"}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

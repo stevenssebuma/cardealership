@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { authenticatedApiRequest } from "../../../api/client";
 import { Button } from "../../../components/ui/button";
+import { ConfirmActionCard } from "../../../components/common/ConfirmActionCard";
 import {
   Dialog,
   DialogContent,
@@ -66,6 +67,8 @@ export function AdminFinancingLeads() {
   const [selected, setSelected] = useState<LeadDetail | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [pendingArchive, setPendingArchive] = useState<LeadDetail | null>(null);
+  const [archiving, setArchiving] = useState(false);
 
   const load = async () => {
     if (!accessToken) return;
@@ -162,13 +165,8 @@ export function AdminFinancingLeads() {
   };
 
   const archiveLead = async (lead: LeadDetail) => {
-    if (
-      !accessToken ||
-      !window.confirm(
-        `Archive quote ${lead.reference_code}? It will disappear from the active sales queue but remain in the database audit history.`,
-      )
-    )
-      return;
+    if (!accessToken || archiving) return;
+    setArchiving(true);
     try {
       const response = await authenticatedApiRequest(
         `/api/financing/leads/${lead.id}`,
@@ -185,6 +183,7 @@ export function AdminFinancingLeads() {
           payload.error?.message || "Unable to archive this quote.",
         );
       setSelected(null);
+      setPendingArchive(null);
       await load();
     } catch (caught) {
       setError(
@@ -192,7 +191,7 @@ export function AdminFinancingLeads() {
           ? caught.message
           : "Unable to archive this quote.",
       );
-    }
+    } finally { setArchiving(false); }
   };
 
   return (
@@ -332,6 +331,7 @@ export function AdminFinancingLeads() {
           if (!open) {
             setSelected(null);
             setDetailsLoading(false);
+            setPendingArchive(null);
           }
         }}
       >
@@ -349,6 +349,7 @@ export function AdminFinancingLeads() {
           </DialogHeader>
           {selected && (
             <div className="space-y-6">
+              {pendingArchive?.id === selected.id && <ConfirmActionCard title={`Archive quote ${selected.reference_code}?`} description="This quote will leave the active sales queue but remain in the database audit history." confirmLabel="Archive quote" busy={archiving} onCancel={() => setPendingArchive(null)} onConfirm={() => void archiveLead(selected)} />}
               <div className="grid gap-5 rounded-xl border bg-muted/30 p-4 md:grid-cols-[200px_1fr]">
                 <div className="overflow-hidden rounded-lg bg-muted">
                   {selected.car_image ? (
@@ -484,7 +485,7 @@ export function AdminFinancingLeads() {
                   <Button
                     variant="outline"
                     className="text-red-700 hover:text-red-800"
-                    onClick={() => void archiveLead(selected)}
+                    onClick={() => setPendingArchive(selected)}
                   >
                     Archive quote
                   </Button>

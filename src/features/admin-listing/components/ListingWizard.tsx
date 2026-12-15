@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ConfirmActionCard } from "@/components/common/ConfirmActionCard";
 import { useAuth } from "../../auth/hooks";
 import { useListingWizard } from "../hooks/useListingWizard";
 import { createListingService } from "../services/listingApi";
@@ -20,6 +21,7 @@ export function ListingWizard({ maximumImages, onPublishSuccess }: ListingWizard
   const { accessToken, logout, user } = useAuth();
   const { state, updateField, setImages, next, back, goToStep, setServerErrors, beginSubmission, finishSubmission, reset } = useListingWizard();
   const [submissionResult, setSubmissionResult] = useState<ListingSubmissionResult | null>(null);
+  const [confirmClearRecovery, setConfirmClearRecovery] = useState(false);
   const [recovery, setRecovery] = useState<RecoveryState>(() => {
     try { return readRecovery(sessionStorage); } catch { return { kind: "blocked" }; }
   });
@@ -39,9 +41,10 @@ export function ListingWizard({ maximumImages, onPublishSuccess }: ListingWizard
     setRecovery({ kind: "none" });
   }
   function discardLocalRecovery() {
-    if (busyRef.current || !owner || !window.confirm("Only continue if you have checked Manage Inventory and reconciled any vehicle or images created by the previous request. This clears the local draft; it does not delete any server records.")) return;
+    if (busyRef.current || !owner) return;
     try { clearJournal(); reset(); setSubmissionResult(null); }
     catch { setServerErrors({ images: "Browser recovery storage is unavailable. No server records were changed." }); }
+    finally { setConfirmClearRecovery(false); }
   }
 
   async function handlePublish() {
@@ -105,7 +108,8 @@ export function ListingWizard({ maximumImages, onPublishSuccess }: ListingWizard
       {recovery.kind === "journal" && recovery.journal.stage === "partial" && recovery.journal.owner === owner
         ? <p>A vehicle was created and some image results were confirmed. Reselect all original image files, including those already uploaded, and keep the vehicle details unchanged. Publication will restore the original image order and retry only acknowledged failed images.</p>
         : <p>A previous publication may be incomplete or its recovery state cannot be verified. Check Manage Inventory and reconcile any existing vehicle and images before starting another publication. Automatic retry is blocked.</p>}
-      <Button type="button" variant="outline" className="mt-3" disabled={state.isSubmitting} onClick={discardLocalRecovery}>Clear recovery after inventory review</Button>
+      <Button type="button" variant="outline" className="mt-3" disabled={state.isSubmitting} onClick={() => setConfirmClearRecovery(true)}>Clear recovery after inventory review</Button>
+      {confirmClearRecovery && <div className="mt-4"><ConfirmActionCard title="Clear the local recovery draft?" description="Only continue after checking Manage Inventory and reconciling any vehicle or images from the previous request. This clears the local draft and does not delete server records." confirmLabel="Clear recovery" onCancel={() => setConfirmClearRecovery(false)} onConfirm={discardLocalRecovery} /></div>}
     </div>}
     <ListingWizardProgress currentStep={state.currentStep} completedSteps={state.completedSteps} onStepSelect={goToStep} />
     <div className="mt-8 space-y-6"><ListingWizardErrors clientErrors={state.clientErrors} serverErrors={state.serverErrors} />
