@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { login } from "../services";
 import { useAuth } from "../hooks";
-import { getAuthenticatedLandingPath, getSafeRedirectPath } from "../../../app/components/auth/routeAccess";
+import { getAuthenticatedDestination } from "../../../app/components/auth/routeAccess";
 
 export function LoginForm() {
   const navigate = useNavigate();
@@ -28,10 +28,7 @@ export function LoginForm() {
       setMessage(result.message);
       if (result.success && result.session) {
         setAuthenticatedSession(result.session);
-        const landingPath = getAuthenticatedLandingPath(result.session.user.role);
-        const destination = result.session.user.role === "admin"
-          ? landingPath
-          : getSafeRedirectPath(searchParams.get("redirect"), landingPath);
+        const destination = getAuthenticatedDestination(searchParams.get("redirect"), result.session.user.role);
         navigate(destination, { replace: true });
       }
     } finally {

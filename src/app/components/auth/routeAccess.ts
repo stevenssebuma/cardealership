@@ -15,7 +15,12 @@ export function getSafeRedirectPath(value: string | null, fallback = "/"): strin
   return value;
 }
 
-/** Shared landing route for successful login and authenticated-only redirects. */
-export function getAuthenticatedLandingPath(role: string | null | undefined): string {
-  return role === "admin" ? "/Admin/inventory" : "/";
+/** Every signed-in account returns to the public storefront. */
+export function getAuthenticatedLandingPath(): string {
+  return "/";
+}
+
+export function getAuthenticatedDestination(value: string | null, role?: string | null): string {
+  const landingPath = getAuthenticatedLandingPath();
+  return role === "admin" ? landingPath : getSafeRedirectPath(value, landingPath);
 }

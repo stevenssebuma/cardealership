@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { AdminChatInbox } from "../../features/admin-chat/components";
 import { useAdminChat } from "../../features/admin-chat/hooks";
+import { LogoutButton } from "../../features/auth/components/LogoutButton";
 
 export function AdminChatPage() {
   const navigate = useNavigate();
@@ -19,6 +20,7 @@ export function AdminChatPage() {
           <ArrowLeft size={18} aria-hidden="true" />
           <span>Admin dashboard</span>
         </button>
+        <LogoutButton />
       </nav>
       <AdminChatInbox />
     </div>
